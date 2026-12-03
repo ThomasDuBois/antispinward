@@ -1,7 +1,9 @@
 # Notice
 
-**Antispinward** is dedicated to the public domain under the CC0 1.0 Universal dedication (see
-`LICENSE`). Use, change, sell or build on it for any purpose, with no permission and no credit needed.
+**Antispinward's own code, levels and art** are dedicated to the public domain under the CC0 1.0
+Universal dedication (see `LICENSE`). **Some pieces distributed with the game are separately licensed**
+(the Godot Engine and the third-party libraries inside it; see "Things this does NOT cover" below), and
+CC0 does not apply to them. You may use, change, sell or build on the game's own material for any purpose, with no permission and no credit needed.
 If a real game company wants to make a real game out of the idea, please do.
 
 ## Authorship

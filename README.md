@@ -89,4 +89,4 @@ Read `docs/ARCHITECTURE.md` first (the physics model, the layers, how powers plu
 prints each check and ends with `ALL TESTS PASSED` (or the failures). It takes about a minute.
 
 ## License
-CC0 1.0: no permission or credit needed. Godot Engine is MIT-licensed and not part of this repository; its license and third-party notices are in `third_party/godot/` and are served with the web build.
+The game's own code, levels and art are CC0 1.0: no permission or credit needed. Some distributed pieces are separately licensed: Godot Engine (MIT) is not part of this repository's source, but the web build contains it; its license and third-party notices are in `third_party/godot/` and are served with the web build.

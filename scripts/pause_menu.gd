@@ -228,8 +228,9 @@ func _about_back() -> void:
 func _build_about() -> void:
 	_label("ABOUT ANTISPINWARD", 26)
 	var body := Label.new()
-	body.text = "A game about walking, jumping and throwing things inside a spinning space station.\nPublic domain (CC0): use it for anything.\n\nSource code: " + REPO_URL \
-		+ "\n\nMade with the Godot Engine (https://godotengine.org), which is free software under the MIT license:"
+	body.text = "A game about walking, jumping and throwing things inside a spinning space station.\n\nThe game's own code, levels and art are public domain (CC0): use them for anything.\nSource code: " + REPO_URL \
+		+ "\n\nNOT everything in this download is covered by that: the game runs on the Godot Engine (https://godotengine.org) and its bundled third-party libraries, which are separately licensed " \
+		+ "under their own terms (Godot itself is MIT; the libraries it includes have their own notices, linked below). Godot's license:"
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(560, 0)
 	_box.add_child(body)
