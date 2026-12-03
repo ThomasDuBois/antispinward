@@ -35,6 +35,13 @@ func _process(_d: float) -> bool:
 			check("the game starts paused on the start menu", paused and menu.visible and menu.mode == "start")
 			var labels := menu.find_children("*", "Button", true, false).map(func(b): return b.text)
 			check("...whose first button says Start game", labels.has("Start game"), str(labels.slice(0, 2)))
+			check("the start menu has an About button", labels.has("About / licenses"))
+			menu._show_about()
+			var al: Array = menu.find_children("*", "Label", true, false).map(func(l): return l.text)
+			check("About shows the repo link and Godot's license text", al.any(func(t): return t.contains("github.com/ThomasDuBois/antispinward")) \
+				and al.any(func(t): return t.contains("Permission is hereby granted")), str(Engine.get_license_text().length()))
+			menu._about_back()
+			check("Back returns to the start menu", menu.mode == "start" and menu.visible)
 			menu.close()
 			check("starting unpauses and is remembered", not paused and Game.started)
 			menu.toggle()

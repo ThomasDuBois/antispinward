@@ -10,7 +10,10 @@ const FlagRow = preload("res://scripts/flag_row.gd")
 var physics_mode: Node2D          # set by World: Esc closes the explain-the-physics mode first
 var _box: VBoxContainer
 var _root: Control
-var mode := "pause"               # "start" | "pause" | "tutorial"
+var mode := "pause"               # "start" | "pause" | "tutorial" | "about" (the menu's About page; _about_from is where Back goes)
+var _about_from := "pause"
+const REPO_URL := "https://github.com/ThomasDuBois/antispinward"
+const NOTICES_URL := "https://thomasdubois.github.io/antispinward/licenses/COPYRIGHT.txt"   # (Godot's third-party notices, served with the web build)
 var _tutorial_text := ""
 var _tutorial_title := ""
 
@@ -61,6 +64,8 @@ func open_start() -> void:
 
 
 func close() -> void:
+	if mode == "about":
+		mode = _about_from                     # (Esc on the About page counts as closing the whole menu)
 	if mode == "start":
 		Game.started = true
 	visible = false
@@ -117,6 +122,9 @@ func _rebuild() -> void:
 		_box.add_child(off)
 		ok.grab_focus()
 		return
+	if mode == "about":
+		_build_about()
+		return
 	_label("ANTISPINWARD", 34)
 	_label("press Start to begin" if mode == "start" else "paused", 16)
 	var resume := _button("Start game" if mode == "start" else "Resume", close)
@@ -154,6 +162,7 @@ func _rebuild() -> void:
 	_box.add_child(inf)
 	for a in Powers.abilities:
 		_ability_row(a)
+	_button("About / licenses", _show_about)
 	if not Game.web_mode:                                     # (a browser tab cannot quit)
 		_button("Quit game", get_tree().quit)
 	resume.grab_focus()
@@ -203,3 +212,36 @@ func _ability_row(a) -> void:
 	plus.pressed.connect(func(): Powers.set_level(a.id, a.level + 1))
 	row.add_child(plus)
 	_box.add_child(row)
+
+
+func _show_about() -> void:
+	_about_from = mode
+	mode = "about"
+	_rebuild()
+
+
+func _about_back() -> void:
+	mode = _about_from
+	_rebuild()
+
+
+func _build_about() -> void:
+	_label("ABOUT ANTISPINWARD", 26)
+	var body := Label.new()
+	body.text = "A game about walking, jumping and throwing things inside a spinning space station.\nPublic domain (CC0): use it for anything.\n\nSource code: " + REPO_URL \
+		+ "\n\nMade with the Godot Engine (https://godotengine.org), which is free software under the MIT license:"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(560, 0)
+	_box.add_child(body)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(560, 150)
+	var lic := Label.new()
+	lic.text = Engine.get_license_text()
+	lic.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lic.custom_minimum_size = Vector2(540, 0)
+	scroll.add_child(lic)
+	_box.add_child(scroll)
+	_button("Open the GitHub repository", OS.shell_open.bind(REPO_URL))
+	_button("Godot third-party notices (opens a page)", OS.shell_open.bind(NOTICES_URL))
+	var back := _button("Back", _about_back)
+	back.grab_focus()
