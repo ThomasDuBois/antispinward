@@ -19,6 +19,10 @@ jobs:
     container: barichello/godot-ci:4.5.1      # Godot 4.5.1 with the export templates
     steps:
       - uses: actions/checkout@v4
+      - name: Put the export templates where Godot looks (Actions changes $HOME)
+        run: |
+          mkdir -p ~/.local/share/godot
+          mv /root/.local/share/godot/export_templates ~/.local/share/godot/
       - name: Export (Web, single-threaded)
         run: |
           mkdir -p build/web
