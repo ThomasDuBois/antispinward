@@ -4,4 +4,5 @@
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build/web
 godot --headless --path . --export-release Web build/web/index.html || exit 1
+mkdir -p build/web/licenses && cp third_party/godot/* build/web/licenses/
 [ "$1" = "--no-serve" ] || python3 -m http.server 8060 -d build/web

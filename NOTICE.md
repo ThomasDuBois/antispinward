@@ -12,8 +12,10 @@ it. CC0 is used rather than a software-only license so that the code, the pixel 
 (This is not legal advice.)
 
 ## Things this does NOT cover
-- **Godot Engine** is MIT-licensed and not part of this repository. If you ship a build, include
-  Godot's license text (Godot has a menu item and a COPYRIGHT.txt for this).
+- **Godot Engine** (4.5.1) is MIT-licensed and not part of this repository, but the web build contains it.
+  Its license and its third-party copyright notices (FreeType, the physics and audio libraries and so
+  on) are in `third_party/godot/` (`LICENSE.txt` and `COPYRIGHT.txt`, copied from the 4.5.1 release),
+  and the web build serves them at `licenses/` next to the game. Keep them with any build you ship.
 - Anything added later that comes from elsewhere (sound files, fonts, art). Prefer CC0 or
   self-generated assets, and note each one's source and license here.
 - `icon.svg` was Godot's default icon (CC BY 4.0); it has been replaced with an original drawing.

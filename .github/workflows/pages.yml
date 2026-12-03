@@ -28,6 +28,8 @@ jobs:
           mkdir -p build/web
           godot --headless --path . --export-release Web build/web/index.html
           test -f build/web/index.html
+          mkdir -p build/web/licenses
+          cp third_party/godot/* build/web/licenses/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
