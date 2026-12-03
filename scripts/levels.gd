@@ -12,7 +12,7 @@ const PolarGrid = preload("res://scripts/polar_grid.gd")
 const EditOps = preload("res://scripts/edit_ops.gd")
 
 const NAMES := ["The Ring", "The Scaffold", "The Long Fall", "The Governor", "The Cargo Dock", "The Rope Yard", "The Rope Lab", "The Rope Track", "The Test Ring", "The Pendulum", "The Soft Bridge", "The Launchers", "Drift"]
-## Level 0: a real-size ring (50 m radius for a 1.8 m player) with plates for 1/6 g and 1 g. Only reachable from the start menu: no door leads to it or from it.
+## Level 0: a real-size ring (50 m radius for a 1.8 m player) with a control panel for 1/6 g, 1 g and 3 g. Only reachable from the start menu: no door leads to it or from it.
 const LAB := 8
 const DRIFT := 12
 const RADIUS_TOLERANCE := 1.0

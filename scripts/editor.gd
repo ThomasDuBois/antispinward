@@ -379,6 +379,9 @@ func _refresh(settle: bool) -> void:
 
 
 func _save() -> void:
+	if Game.web_mode:
+		_say("Saving is disabled in the web version (the changes last until you reload)")
+		return
 	if EditOps.save_ops(level, ops):
 		dirty = false
 		_say("Saved %d change(s) to %s" % [ops.size(), ProjectSettings.globalize_path(EditOps.path(level))])

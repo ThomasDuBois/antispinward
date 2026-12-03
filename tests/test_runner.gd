@@ -2584,7 +2584,7 @@ func test_rope_track() -> void:
 
 
 func test_lab_upper_ring_and_elevators() -> void:
-	print("the test ring has a small ring a third of the way out (pole, labels, a 3 g plate); the rope track has two retracting ropes")
+	print("the test ring has a small ring a third of the way out (pole, a label, a 3 g setting); the rope track has two retracting ropes")
 	var g := Levels.build_code(Levels.LAB)
 	var rf: float = float(g.ladders[0]["r_lo"])                     # the small ring's floor (the inside face of its shell): the pole's top is level with it
 	var ang0: float = float(g.ladders[0]["ang"])
@@ -2594,16 +2594,16 @@ func test_lab_upper_ring_and_elevators() -> void:
 		and not g.is_solid_at(Vector2.from_angle(far) * (rf - 0.5 * g.tile)) and not g.is_solid_at(Vector2.from_angle(ang0) * (rf + 0.5 * g.tile)) \
 		and absf(rf / g.floor_radius - 1.0 / 3.0) < 0.02 and absf(float(g.ladders[0]["r_hi"]) - g.floor_radius) < 1.0)
 	var w3: float = 0.0
-	for b in g.spin_buttons:
-		w3 = maxf(w3, float(b["omega"]))
+	for o in g.spin_panels[0]["options"]:
+		w3 = maxf(w3, float(o["omega"]))
 	var rim_top: float = rf
 	check("the 3 g plate's spin gives 1 g at the small ring (%.3f g) and the ring is a third of the radius (%.3f)" % [w3 * w3 * rim_top / (g.entry_omega * g.entry_omega * g.floor_radius), rim_top / g.floor_radius],
 		absf(w3 * w3 * rim_top / (g.entry_omega * g.entry_omega * g.floor_radius) - 1.0) < 0.002 and absf(rim_top / g.floor_radius - 1.0 / 3.0) < 0.02)
 	var oms: Array = []
-	for b in g.spin_buttons:
-		oms.append(snappedf(float(b["omega"]) / g.entry_omega, 0.01))
+	for o in g.spin_panels[0]["options"]:
+		oms.append(snappedf(float(o["omega"]) / g.entry_omega, 0.01))
 	oms.sort()
-	check("plates for 1/6 g, 1 g and 3 g (spin ratios %s) and four labels" % str(oms), oms.size() == 3 and absf(oms[0] - sqrt(1.0 / 6.0)) < 0.02 and absf(oms[2] - sqrt(3.0)) < 0.03 and g.labels.size() == 4)
+	check("one panel with 1/6 g, 1 g and 3 g (spin ratios %s), no floor plates, one label" % str(oms), g.spin_buttons.is_empty() and g.spin_panels.size() == 1 and oms.size() == 3 and absf(oms[0] - sqrt(1.0 / 6.0)) < 0.02 and absf(oms[2] - sqrt(3.0)) < 0.03 and g.labels.size() == 1)
 	var gt := Levels.build_code(7)
 	var el := 0
 	for rd in gt.ropes:
@@ -2910,8 +2910,8 @@ func test_lab() -> void:
 	check("the floor is %.1f m from the axis (50 m for a 44 px = 1.8 m player)" % m, absf(m - 50.0) < 0.2)
 	var g1 := g.entry_omega * g.entry_omega * g.floor_radius / (9.81 * 44.0 / 1.8)
 	check("it starts at %.3f g at the floor" % g1, absf(g1 - 1.0) < 0.01)
-	var gm: float = g.spin_buttons[0]["omega"] * g.spin_buttons[0]["omega"] * g.floor_radius / (9.81 * 44.0 / 1.8)
-	var ge: float = g.spin_buttons[1]["omega"] * g.spin_buttons[1]["omega"] * g.floor_radius / (9.81 * 44.0 / 1.8)
+	var gm: float = g.spin_panels[0]["options"][0]["omega"] * g.spin_panels[0]["options"][0]["omega"] * g.floor_radius / (9.81 * 44.0 / 1.8)
+	var ge: float = g.spin_panels[0]["options"][1]["omega"] * g.spin_panels[0]["options"][1]["omega"] * g.floor_radius / (9.81 * 44.0 / 1.8)
 	check("the plates give %.3f g (1/6 = 0.167) and %.3f g" % [gm, ge], absf(gm - 1.0 / 6.0) < 0.003 and absf(ge - 1.0) < 0.01)
 	var any_door := false
 	for i in Levels.count():

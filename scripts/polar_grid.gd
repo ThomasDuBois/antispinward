@@ -47,6 +47,8 @@ var labels: Array[Dictionary] = []
 ## Flying bullseye targets (the drift room): {pos, vel (px/s, station frame), r}.
 var targets: Array[Dictionary] = []
 var spin_buttons: Array[Dictionary] = []    # floor plates that set the station spin: {pos, preset 0-9} or {pos, omega (rad/s)}
+## Wall-mounted spin control panels (use with F, then pick a setting): {pos (the floor in front of it), options: [{label, omega (rad/s), color}]}.
+var spin_panels: Array[Dictionary] = []
 var spin_fine := 0.0                      # > 0: the spin is under fine control in this level, within +-this many rad/s (the drift room)
 var entry_omega := -1.0                    # >= 0: arriving in this level sets the station spin to this at once (the test ring)
 var walk_scale := 1.0                      # the player's walking speed and jump speed in this level, as multiples of the game's (< 1: human scale)

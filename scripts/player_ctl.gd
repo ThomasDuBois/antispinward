@@ -77,7 +77,7 @@ var _contact_time := 0.0
 var _lost_time := 0.0
 var _jump_dir := Vector2.ZERO
 var _move_y := 0.0
-var recoil_dv := Vector2.ZERO    # velocity change from blaster/throw recoil since the last tick began (for the force arrows)
+var recoil_dv := Vector2.ZERO    # velocity change from blaster/throw recoil (and the jump cut when you let go of jump early) since the last tick began (for the force arrows)
 var spawns: Array = []            # things abilities want created this tick, e.g. {"kind": "bullet", "pos", "vel"}
 var mp := MoveParams.new()
 var _was_on_floor := false
@@ -229,7 +229,9 @@ func tick_intent(dt: float, intent: Intent, w0: float, w1: float) -> void:
 		if vu2 <= 0.0:
 			jumping = false
 		elif not jump_held:
-			body.vel -= jd * vu2 * (1.0 - JUMP_CUT)
+			var cut: Vector2 = -jd * vu2 * (1.0 - JUMP_CUT)
+			body.vel += cut
+			recoil_dv += cut                      # (an impulse from the suit, not the floor: the force arrows show it with the recoil)
 			jumping = false
 
 	if not climbing:

@@ -35,6 +35,8 @@ var ropes: Array = []                # RopeCtl
 var bullets: Array = []              # BulletCtl
 var drifters: Array = []             # DrifterCtl: the flying targets
 var targets_hit := 0
+var panel_open := -1                 # index of the spin control panel being used (F), or -1
+var panel_sel := 0                   # the highlighted setting
 var launcher_ctl := -1               # index of the launcher (a chamber) the player is working with F, or -1
 var enemy_views: Array = []          # EnemyView per enemy (may have been freed after a kill)
 var _next_bullet_uid := 1
@@ -360,6 +362,9 @@ func _handle_carry_input() -> void:
 	if Game.input_locked:
 		return
 	var ctl = player.ctl
+	if panel_open >= 0:
+		_panel_input()
+		return
 	if launcher_ctl >= 0:
 		if Input.is_action_just_pressed("grab"):
 			launcher_ctl = -1                                       # F again: let go of the launcher
@@ -368,7 +373,11 @@ func _handle_carry_input() -> void:
 		ctl.put_down()
 	elif Input.is_action_just_pressed("grab"):
 		var li := _launcher_near(ctl.body.pos)
-		if li >= 0 and ctl.carried == null and ctl.rope == null:
+		var pi := _panel_near(ctl.body.pos)
+		if pi >= 0 and ctl.carried == null and ctl.rope == null and ctl.body.on_floor:
+			panel_open = pi                                         # F at a control panel: up/down (or 1-3) pick a setting, F sets it
+			panel_sel = _panel_current(pi)
+		elif li >= 0 and ctl.carried == null and ctl.rope == null:
 			launcher_ctl = li                                       # F at a launcher: left/right turn it, up/down set its power, F lets go
 		elif ctl.rope != null and ctl.carried == null:
 			ctl.rope.release()                                     # let go of the rope (carrying a crate, F throws it as usual)
@@ -402,6 +411,54 @@ func _handle_carry_input() -> void:
 							break
 
 
+const PANEL_REACH := 70.0                    # px from the panel within which F works it
+
+
+func _panel_near(q: Vector2) -> int:
+	for i in grid.spin_panels.size():
+		if q.distance_to(grid.spin_panels[i]["pos"]) < PANEL_REACH:
+			return i
+	return -1
+
+
+## The option of the panel closest to the spin the station is heading for.
+func _panel_current(i: int) -> int:
+	var best := 0
+	var opts: Array = grid.spin_panels[i]["options"]
+	for k in opts.size():
+		if absf(float(opts[k]["omega"]) - Spin.target_omega) < absf(float(opts[best]["omega"]) - Spin.target_omega):
+			best = k
+	return best
+
+
+func _panel_choose(k: int) -> void:
+	var opt: Dictionary = grid.spin_panels[panel_open]["options"][k]
+	Spin.request(opt["omega"])
+	_say("%s: the spin is changing" % opt["label"])
+	panel_open = -1
+
+
+## Using a panel: up/down move the highlight, F (or 1-3) sets that spin, G or walking away leaves it.
+func _panel_input() -> void:
+	var n: int = grid.spin_panels[panel_open]["options"].size()
+	if finished or _panel_near(player.ctl.body.pos) != panel_open or Input.is_action_just_pressed("put_down"):
+		panel_open = -1
+	elif Input.is_action_just_pressed("climb_up"):
+		panel_sel = posmod(panel_sel - 1, n)
+	elif Input.is_action_just_pressed("climb_down"):
+		panel_sel = posmod(panel_sel + 1, n)
+	elif Input.is_action_just_pressed("grab"):
+		_panel_choose(panel_sel)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if panel_open >= 0 and event is InputEventKey and event.pressed and not event.echo:
+		var k: int = event.physical_keycode - KEY_1
+		if k >= 0 and k < grid.spin_panels[panel_open]["options"].size():
+			_panel_choose(k)
+			get_viewport().set_input_as_handled()
+
+
 ## The launcher (a chamber with an angle) the point is in or within 1.5 tiles of, or -1.
 func _launcher_near(q: Vector2) -> int:
 	var r := q.length()
@@ -425,7 +482,7 @@ const LAUNCHER_POWER := 3.0                  # g per second, up/down
 func _work_launcher(dt: float) -> void:
 	if launcher_ctl >= 0 and (_launcher_near(player.ctl.body.pos) != launcher_ctl or finished):
 		launcher_ctl = -1
-	player.controls_locked = launcher_ctl >= 0
+	player.controls_locked = launcher_ctl >= 0 or panel_open >= 0
 	if launcher_ctl < 0 or Game.input_locked:
 		return
 	var c: Dictionary = grid.chambers[launcher_ctl]
@@ -528,6 +585,8 @@ func _draw() -> void:
 		_pickup(pk["pos"])
 	for b in grid.spin_buttons:
 		_button(b["pos"], b.get("down", false), b.get("preset", 2 if b.get("omega", 1.0) < 0.3 else 8))
+	for i in grid.spin_panels.size():
+		_spin_panel(i)
 	for rp in ropes:
 		if rp.track_time > 0.0:
 			draw_arc(Vector2.ZERO, rp.anchor.length(), 0.0, TAU, 360, Color(0.55, 0.6, 0.7, 0.55), 3.0)       # the track (nothing collides with it)
@@ -641,6 +700,43 @@ func _label(lb: Dictionary) -> void:
 	var w := font.get_string_size(lb["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	draw_set_transform(pos, pos.angle() - PI / 2.0)
 	draw_string(font, Vector2(-0.5 * w, 0.0), lb["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.75, 0.82, 0.95, 0.35))
+	draw_set_transform(Vector2.ZERO)
+
+
+## A wall-mounted control panel (3 m wide, 2.2 m tall) with a lamp per setting, the current target lit. Near it a hint; in use, the list of settings.
+func _spin_panel(i: int) -> void:
+	var pn: Dictionary = grid.spin_panels[i]
+	var pos: Vector2 = pn["pos"]
+	var opts: Array = pn["options"]
+	var font := ThemeDB.fallback_font
+	var near := _panel_near(player.ctl.body.pos) == i
+	var using := panel_open == i
+	var cur := _panel_current(i)
+	draw_set_transform(pos, pos.angle() - PI / 2.0)
+	draw_rect(Rect2(-36, -66, 72, 50), Color(0.17, 0.19, 0.25))
+	draw_rect(Rect2(-36, -66, 72, 50), Color(0.45, 0.5, 0.62), false, 2.0)
+	draw_rect(Rect2(-30, -60, 60, 14), Color(0.07, 0.09, 0.12))
+	draw_string(font, Vector2(-27, -49), "SPIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.85, 0.7))
+	for k in opts.size():
+		var c: Color = opts[k]["color"]
+		draw_circle(Vector2(-18.0 + 18.0 * k, -29.0), 6.0, c if k == cur else c.darkened(0.7))
+	var top := Vector2(0.0, -76.0)
+	if using:
+		var w := 250.0
+		var h := 34.0 + 30.0 * opts.size()
+		draw_rect(Rect2(-0.5 * w, top.y - h, w, h), Color(0.05, 0.07, 0.1, 0.92))
+		draw_rect(Rect2(-0.5 * w, top.y - h, w, h), Color(0.45, 0.5, 0.62), false, 2.0)
+		draw_string(font, Vector2(-0.5 * w + 12.0, top.y - h + 22.0), "Spin control   (W/S, F or 1-3,  G: leave)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.7, 0.8, 0.9))
+		for k in opts.size():
+			var y := top.y - h + 34.0 + 30.0 * k
+			if k == panel_sel:
+				draw_rect(Rect2(-0.5 * w + 6.0, y, w - 12.0, 26.0), Color(0.25, 0.32, 0.45))
+			draw_circle(Vector2(-0.5 * w + 22.0, y + 13.0), 6.0, opts[k]["color"])
+			draw_string(font, Vector2(-0.5 * w + 38.0, y + 19.0), "%d   %s" % [k + 1, opts[k]["label"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.92, 0.95, 1.0))
+	elif near:
+		var t := "F: spin control"
+		var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		draw_string(font, Vector2(-0.5 * tw, top.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 1.0, 0.8))
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -154,7 +154,8 @@ func _rebuild() -> void:
 	_box.add_child(inf)
 	for a in Powers.abilities:
 		_ability_row(a)
-	_button("Quit game", get_tree().quit)
+	if not Game.web_mode:                                     # (a browser tab cannot quit)
+		_button("Quit game", get_tree().quit)
 	resume.grab_focus()
 
 

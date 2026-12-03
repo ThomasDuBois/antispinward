@@ -694,7 +694,7 @@ static func build_drift() -> PolarGrid:
 
 
 ## Level 0, The Test Ring (only from the start menu): a ring whose floor is 50 m from the axis for a player 1.8 m tall (the player is 44 px: 24.4 px per metre,
-## so the floor radius is 1222 px and a tile is 1 m). Two plates set the spin: one for 1/6 g at the floor (the Moon), one for 1 g (Earth). It starts at 1 g.
+## so the floor radius is 1222 px and a tile is 1 m). A wall panel (F) sets the spin: 1/6 g at the floor (the Moon), 1 g (Earth) or about 3 g. It starts at 1 g.
 ## The player walks and jumps at human scale here (walk_scale, jump_scale: the game's usual speeds would be 13 m/s and a 27 m jump), so the Coriolis effects
 ## are the real ones for such a ring. Blocks 1 to 4 m high on both sides to try jumps against.
 const LAB_PX_PER_M := 44.0 / 1.8
@@ -723,10 +723,11 @@ static func build_lab() -> PolarGrid:
 	var n := g.base_sectors
 	var kk := roundi((g.outer_radius - g.floor_radius / 3.0) / g.tile)            # the ring surface sits on the cell boundary nearest a third of the radius
 	var rb := g.outer_radius - kk * g.tile
-	# the two plates, one each way from the start (blue: the Moon, 1/6 g; red: Earth, 1 g)
-	g.spin_buttons.append({"pos": stand(g, 12, 0, 4.0), "omega": lab_g_omega(g, 1.0 / 6.0), "label": "1/6 g (the Moon)"})
-	g.spin_buttons.append({"pos": stand(g, n - 1 - 12, 0, 4.0), "omega": lab_g_omega(g, 1.0), "label": "1 g (Earth)"})
-	g.spin_buttons.append({"pos": stand(g, n - 1 - 24, 0, 4.0), "omega": lab_g_omega(g, 1.0) * sqrt(g.floor_radius / rb), "label": "~3 g (1 g up top)"})
+	# the spin control panel, on the wall between the start and the pole (F to use it, then pick one of the three settings)
+	g.spin_panels.append({"pos": stand(g, 8, 0, 0.0), "options": [
+		{"label": "1/6 g  (the Moon)", "omega": lab_g_omega(g, 1.0 / 6.0), "color": Color(0.35, 0.6, 1.0)},
+		{"label": "1 g  (Earth)", "omega": lab_g_omega(g, 1.0), "color": Color(0.75, 0.78, 0.85)},
+		{"label": "~3 g  (1 g up top)", "omega": lab_g_omega(g, 1.0) * sqrt(g.floor_radius / rb), "color": Color(0.9, 0.25, 0.25)}]})
 	# the upper ring: a small station a third of the way out, one block thick (you walk on its inside face, like the main ring), reached by a pole from the start that
 	# goes up through an opening in its shell and ends level with the ring's floor: climb up and you stand on its top, step off sideways onto the floor. Its gravity is the main ring's / 3
 	# (1 g below: 1/3 up there, 1/6 g: 1/18, 3 g: 1).
@@ -734,13 +735,6 @@ static func build_lab() -> PolarGrid:
 	var gap := _dsec(g, -3, 9)
 	g.paint(rb + 0.1 * g.tile, rb + 0.9 * g.tile, gap.x, gap.y, PolarGrid.EMPTY)
 	g.add_ladder(_dcenter(g, 3), rb - 1.5 * g.tile, g.floor_radius)
-	var up := rb / g.floor_radius
-	var up_name := func(base: float) -> String:
-		var x: float = base * up
-		return ("%.1f g" % x) if x >= 0.9 else ("1/%d g" % int(round(1.0 / x)))
-	_label(g, 12, 3.0, "1/6 g   (up top %s)" % up_name.call(1.0 / 6.0), 22)
-	_label(g, n - 1 - 12, 3.0, "1 g   (up top %s)" % up_name.call(1.0), 22)
-	_label(g, n - 1 - 24, 3.0, "3 g   (up top 1 g)", 22)
 	_label(g, 3, 3.0, "pole to the small ring", 22)
 	block_both(g, 30, 31, 1)
 	block_both(g, 50, 51, 2)

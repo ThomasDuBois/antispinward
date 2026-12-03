@@ -96,7 +96,7 @@ static func explain(f: Dictionary, ctx: Dictionary) -> String:
 				+ "small next to the apparent gravity, so it nudges a jump more than it carries it."
 		"recoil":
 			return "RECOIL  %.0f px/s^2 (smoothed over the last quarter second)   (a real force)\n" % mag \
-				+ "Each blaster shot or throw pushes you the other way: velocity change = (bolt mass x bolt speed) / your " \
+				+ "Letting go of jump early cuts a rising jump short (a quick suit impulse). Each blaster shot or throw pushes you the other way: velocity change = (bolt mass x bolt speed) / your " \
 				+ "mass, per shot. Shown as the average push, so six shots a second look like a steady thrust."
 		_:
 			if ctx["inertial"]:

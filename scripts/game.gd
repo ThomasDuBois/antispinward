@@ -16,6 +16,8 @@ var arrive_door := ""
 var fall_damage := false        # hard landings hurt (not yet: there is no health; the effect is only displayed)
 var tutorial := true           # pop-ups that explain a power the first time it is picked up
 var started := false           # the start menu has been used (the game starts paused on its menu)
+## Running in a browser (or started with --web, to try it natively): no quitting, no writing the level edits to disk.
+var web_mode := OS.has_feature("web")
 var input_locked := false     # the explain-the-physics mode is running time: the player cannot act
 
 
@@ -25,6 +27,8 @@ func _ready() -> void:
 			level = clampi(int(a.substr(8)), 0, Levels.count() - 1)
 		elif a == "--nomenu" or a.begins_with("--shot="):
 			started = true                     # skip the start menu (screenshots, scripted runs)
+		elif a == "--web":
+			web_mode = true
 		elif a == "--dev":
 			Powers.set_dev_mode(true)
 

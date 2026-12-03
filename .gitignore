@@ -1,0 +1,7 @@
+build/
+.godot/
+*.mp4
+clips/
+youtube*
+floor-push.png*
+
