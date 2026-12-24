@@ -25,6 +25,7 @@ jobs:
           mv /root/.local/share/godot/export_templates ~/.local/share/godot/
       - name: Export (Web, single-threaded)
         run: |
+          printf 'extends RefCounted\nconst ID := "%s"\n' "$(echo "$GITHUB_SHA" | cut -c1-7)" > scripts/build_id.gd
           mkdir -p build/web
           godot --headless --path . --export-release Web build/web/index.html
           test -f build/web/index.html

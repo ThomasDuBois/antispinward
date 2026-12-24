@@ -4,10 +4,13 @@ extends Control
 ## input actions as the keyboard and gamepad (Controls), so nothing else in the game knows about it.
 ##
 ##   left panel:   stick (move, climb);  zoom -/+, camera;  LOW/NORM/HIGH gravity (with the spin-control power)
+##   In a menu (the game is paused) the stick moves the focus and JUMP turns into OK.
 ##   right panel:  JUMP, GRAB, RUN, FIRE (the last two only once owned);  MICRO, PUT, MENU;  SPIN -/+ (full spin control)
 ## Each finger is tracked on its own, so the stick and any buttons work at the same time.
 
+const BuildId = preload("res://scripts/build_id.gd")
 const MOUSE_FINGER := 1000
+const UI_ACTIONS := ["ui_left", "ui_right", "ui_up", "ui_down"]
 
 var _left := Rect2()
 var _right := Rect2()
@@ -148,6 +151,16 @@ func _drag(finger: int, pos: Vector2) -> void:
 	var out := Vector2.ZERO
 	if len > 0.15:
 		out = _stick_v / len * minf((len - 0.15) / 0.7, 1.0)          # a dead centre, full tilt a little before the rim
+	if get_tree().paused:                                           # a menu is open: the stick moves the focus (one step per flick)
+		for a in ["move_right", "move_left", "climb_down", "climb_up"]:
+			_send(a, 0.0)
+		_send("ui_right", 1.0 if out.x > 0.5 else 0.0)
+		_send("ui_left", 1.0 if out.x < -0.5 else 0.0)
+		_send("ui_down", 1.0 if out.y > 0.5 else 0.0)
+		_send("ui_up", 1.0 if out.y < -0.5 else 0.0)
+		return
+	for a in UI_ACTIONS:
+		_send(a, 0.0)
 	_send("move_right", maxf(out.x, 0.0))
 	_send("move_left", maxf(-out.x, 0.0))
 	_send("climb_down", maxf(out.y, 0.0))
@@ -156,7 +169,8 @@ func _drag(finger: int, pos: Vector2) -> void:
 
 func _press(it: Dictionary) -> void:
 	if it["kind"] == "btn":
-		_send(it["what"], 1.0)
+		it["sent"] = "ui_accept" if it["what"] == "jump" and get_tree().paused else it["what"]       # in a menu, JUMP is OK (Enter)
+		_send(it["sent"], 1.0)
 	elif it["kind"] == "key":
 		_key(_preset_key(it["what"]), true)
 		it["sent_key"] = _preset_key(it["what"])
@@ -165,12 +179,12 @@ func _press(it: Dictionary) -> void:
 func _let_go(it: Dictionary) -> void:
 	match it["kind"]:
 		"btn":
-			_send(it["what"], 0.0)
+			_send(it.get("sent", it["what"]), 0.0)
 		"key":
 			_key(it.get("sent_key", KEY_NONE), false)
 		"stick":
 			_stick_v = Vector2.ZERO
-			for a in ["move_left", "move_right", "climb_up", "climb_down"]:
+			for a in ["move_left", "move_right", "climb_up", "climb_down"] + UI_ACTIONS:
 				_send(a, 0.0)
 
 
@@ -229,6 +243,7 @@ func _draw() -> void:
 	draw_rect(_left, PANEL)
 	draw_rect(_right, PANEL)
 	var font := ThemeDB.fallback_font
+	draw_string(font, Vector2(_left.position.x + 6.0, _left.end.y - 6.0), "build " + BuildId.ID, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.4, 0.45, 0.55))
 	var down := _fingers.values()
 	for it in _items:
 		if not _shown(it):
@@ -243,5 +258,6 @@ func _draw() -> void:
 		draw_circle(c, r, FACE_DOWN if down.has(it) else FACE)
 		draw_arc(c, r, 0.0, TAU, 32, EDGE, 2.0, true)
 		var fs := int(r * (0.5 if it.get("big", false) else 0.52))
-		var w := font.get_string_size(it["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), it["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TEXT)
+		var label: String = "OK" if it["what"] == "jump" and get_tree().paused else it["label"]
+		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TEXT)

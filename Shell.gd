@@ -8,6 +8,7 @@ extends Node
 ## mobile OS, or `-- --touch` on the command line (try the layout on a desktop with the mouse).
 
 const TouchControls = preload("res://scripts/touch_controls.gd")
+const BuildId = preload("res://scripts/build_id.gd")
 
 const MIN_WORLD_WIDTH := 1100.0         # the World is given at least this many (virtual) pixels across...
 const WORLD_HEIGHT := 720.0             # ...or this many down, whichever allows the smaller scale
