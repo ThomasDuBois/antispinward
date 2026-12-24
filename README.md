@@ -9,7 +9,7 @@ Made with [Godot](https://godotengine.org) 4.7 (GDScript), by one person togethe
 Public domain (CC0): see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 ## Running it
-Open the folder in Godot 4.7 and press Play (the main scene is `World.tscn`), or from a terminal:
+Open the folder in Godot 4.7 and press Play (the main scene is `Shell.tscn`, which hosts `World.tscn`), or from a terminal:
 
     godot --path .
 
@@ -49,6 +49,7 @@ Keyboard and gamepad both work at all times.
 ## Layout
 | | |
 |---|---|
+| `Shell.gd`, `Shell.tscn` | the main scene: hosts the World; on touch devices adds control strips (`scripts/touch_controls.gd`), try on desktop with `-- --touch` or `?touch=1` |
 | `World.gd`, `World.tscn` | the main scene: builds the station, camera, HUD, menu |
 | `scripts/` | the game: `spin_body.gd` (a box in the rotating frame), `player_ctl.gd`, `rope_ctl.gd`, `polar_grid.gd` (the level grid), `level_builder.gd` (every level), `entities.gd` and friends |
 | `scripts/abilities/` | the powers |
