@@ -26,11 +26,13 @@ func _ready() -> void:
 		return
 	_container = SubViewportContainer.new()
 	_container.stretch = true
+	_container.process_mode = Node.PROCESS_MODE_ALWAYS          # the menu pauses the game; the container must still pass taps on to it
 	add_child(_container)
 	_sv = SubViewport.new()
 	_sv.size_2d_override_stretch = true
 	_container.add_child(_sv)
 	_sv.add_child(world)
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE               # (the game itself does pause)
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)
